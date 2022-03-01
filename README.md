@@ -4,4 +4,15 @@ YOLOv5 fine-tuned on a custom PPE detection dataset (helmets, vests, persons).
 
 Goal: train a small YOLOv5 model on a Roboflow PPE dataset, wrap it in a Streamlit demo, and ship it to AWS EC2.
 
-WIP. More to come.
+## Why
+
+Construction sites still rely on manual PPE checks. A camera + simple object detector can flag missing helmets/vests in near real-time. YOLOv5 is fast enough on a single GPU and small enough to deploy to a t3 or g4 EC2.
+
+## Stack
+- YOLOv5 v6.1 (ultralytics)
+- PyTorch 1.11
+- Streamlit for the demo
+- FastAPI for the JSON endpoint
+- Docker, EC2
+
+WIP.
