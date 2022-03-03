@@ -32,4 +32,19 @@ The Roboflow page hands out the YOLOv5 PyTorch export directly, so labels are
 already in normalised xywh form. `src/data_prep.py` does a clean train/val/test
 split and writes the `data.yaml` paths.
 
+## Repo layout
+
+```
+yolo-custom-dataset/
+  configs/        data.yaml, hyp.yaml
+  src/            data_prep.py, train.py, predict.py, evaluate.py, utils.py
+  src/api/        FastAPI service (main.py)
+  streamlit_app.py
+  data/           images/, labels/  (gitignored, populated by data_prep)
+  notebooks/      eda.ipynb
+  terraform/      EC2 + ALB IaC
+  tests/
+  Dockerfile, docker-compose.yml
+```
+
 WIP.
