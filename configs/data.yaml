@@ -1,0 +1,22 @@
+# PPE detection dataset config
+# Source: Roboflow PPE dataset (helmet/vest/no-helmet/no-vest/person)
+# https://public.roboflow.com/object-detection/hard-hat-workers
+#
+# Layout after src/data_prep.py runs:
+#   data/images/train, data/images/val, data/images/test
+#   data/labels/train, data/labels/val, data/labels/test
+
+path: ../data
+train: images/train
+val: images/val
+test: images/test
+
+# class names
+names:
+  0: helmet
+  1: no_helmet
+  2: vest
+  3: no_vest
+  4: person
+
+nc: 5
