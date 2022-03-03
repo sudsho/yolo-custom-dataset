@@ -15,4 +15,21 @@ Construction sites still rely on manual PPE checks. A camera + simple object det
 - FastAPI for the JSON endpoint
 - Docker, EC2
 
+## Dataset
+
+Roboflow Hard Hat Workers public set, augmented with the construction PPE dataset.
+~5k labeled images, 5 classes:
+
+| id | class      |
+|----|------------|
+| 0  | helmet     |
+| 1  | no_helmet  |
+| 2  | vest       |
+| 3  | no_vest    |
+| 4  | person     |
+
+The Roboflow page hands out the YOLOv5 PyTorch export directly, so labels are
+already in normalised xywh form. `src/data_prep.py` does a clean train/val/test
+split and writes the `data.yaml` paths.
+
 WIP.
