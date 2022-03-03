@@ -47,4 +47,24 @@ yolo-custom-dataset/
   Dockerfile, docker-compose.yml
 ```
 
-WIP.
+## Quickstart
+
+```bash
+# 1. install
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. fetch + split data
+python src/data_prep.py --src data/raw --dst data --val-frac 0.15 --test-frac 0.10
+
+# 3. train
+python src/train.py --data configs/data.yaml --hyp configs/hyp.yaml --img 640 --epochs 50 --batch 16 --weights yolov5s.pt
+
+# 4. evaluate
+python src/evaluate.py --weights runs/train/exp/weights/best.pt --data configs/data.yaml
+
+# 5. demo
+streamlit run streamlit_app.py
+```
+
+WIP. results below once training is in.
