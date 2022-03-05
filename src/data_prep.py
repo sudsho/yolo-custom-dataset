@@ -37,6 +37,19 @@ def main(args):
         (dst / "labels" / split).mkdir(parents=True, exist_ok=True)
         for img in files:
             shutil.copy2(img, dst / "images" / split / img.name)
+            # find the matching .txt label sitting next to the image (or in a
+            # parallel labels/ folder). roboflow exports either layout.
+            label = img.with_suffix(".txt")
+            if not label.exists():
+                # try labels/<name>.txt under the same parent dir
+                alt = img.parent.parent / "labels" / (img.stem + ".txt")
+                if alt.exists():
+                    label = alt
+            if label.exists():
+                shutil.copy2(label, dst / "labels" / split / (img.stem + ".txt"))
+            else:
+                # no label = treated as background, fine for yolov5
+                pass
 
 
 if __name__ == "__main__":
