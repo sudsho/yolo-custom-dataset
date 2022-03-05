@@ -1,0 +1,49 @@
+"""Split a flat YOLOv5-format dataset into train/val/test."""
+import argparse
+import random
+import shutil
+from pathlib import Path
+
+
+IMG_EXTS = {".jpg", ".jpeg", ".png"}
+
+
+def list_images(src):
+    return [p for p in Path(src).rglob("*") if p.suffix.lower() in IMG_EXTS]
+
+
+def main(args):
+    random.seed(args.seed)
+    src = Path(args.src)
+    dst = Path(args.dst)
+
+    imgs = list_images(src)
+    random.shuffle(imgs)
+
+    n = len(imgs)
+    n_test = int(n * args.test_frac)
+    n_val = int(n * args.val_frac)
+    n_train = n - n_val - n_test
+
+    splits = {
+        "train": imgs[:n_train],
+        "val": imgs[n_train:n_train + n_val],
+        "test": imgs[n_train + n_val:],
+    }
+    print(f"total={n} train={n_train} val={n_val} test={n_test}")
+
+    for split, files in splits.items():
+        (dst / "images" / split).mkdir(parents=True, exist_ok=True)
+        (dst / "labels" / split).mkdir(parents=True, exist_ok=True)
+        for img in files:
+            shutil.copy2(img, dst / "images" / split / img.name)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--src", required=True)
+    p.add_argument("--dst", required=True)
+    p.add_argument("--val-frac", type=float, default=0.15)
+    p.add_argument("--test-frac", type=float, default=0.10)
+    p.add_argument("--seed", type=int, default=42)
+    main(p.parse_args())
