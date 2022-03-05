@@ -12,6 +12,19 @@ def list_images(src):
     return [p for p in Path(src).rglob("*") if p.suffix.lower() in IMG_EXTS]
 
 
+def stratify_classes(label_path):
+    """count class ids in a yolov5 label file (one box per line: cls x y w h)."""
+    if not label_path.exists():
+        return []
+    out = []
+    with open(label_path) as f:
+        for line in f:
+            parts = line.strip().split()
+            if parts:
+                out.append(int(parts[0]))
+    return out
+
+
 def main(args):
     random.seed(args.seed)
     src = Path(args.src)
