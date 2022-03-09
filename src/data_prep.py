@@ -25,6 +25,14 @@ def stratify_classes(label_path):
     return out
 
 
+def class_counts(label_path, n_classes):
+    counts = [0] * n_classes
+    for c in stratify_classes(label_path):
+        if 0 <= c < n_classes:
+            counts[c] += 1
+    return counts
+
+
 def main(args):
     random.seed(args.seed)
     src = Path(args.src)
