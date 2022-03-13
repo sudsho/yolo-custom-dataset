@@ -60,7 +60,12 @@ def _read_image(upload: UploadFile) -> np.ndarray:
     if upload.content_type not in {"image/jpeg", "image/jpg", "image/png"}:
         raise HTTPException(415, f"unsupported content-type: {upload.content_type}")
     raw = upload.file.read()
-    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    if not raw:
+        raise HTTPException(400, "empty file")
+    try:
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+    except Exception as e:
+        raise HTTPException(400, f"could not decode image: {e}")
     return np.array(img)
 
 
