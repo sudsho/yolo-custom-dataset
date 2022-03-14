@@ -2,8 +2,8 @@
 # Started from yolov5/data/hyps/hyp.scratch-low.yaml and tweaked.
 # These are the SGD-based defaults; we drop lr0 since we are fine-tuning a coco-pretrained model.
 
-lr0: 0.005          # initial learning rate (SGD=1E-2, Adam=1E-3)
-lrf: 0.05           # final OneCycleLR learning rate (lr0 * lrf)
+lr0: 0.0032         # bumped down for fine-tuning yolov5s on small dataset
+lrf: 0.12           # final OneCycleLR learning rate (lr0 * lrf)
 momentum: 0.937     # SGD momentum/Adam beta1
 weight_decay: 0.0005
 warmup_epochs: 3.0
