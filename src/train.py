@@ -26,6 +26,14 @@ def main(args):
         "--weights", args.weights,
         "--name", args.name,
     ]
+    if args.workers is not None:
+        cmd += ["--workers", str(args.workers)]
+    if args.device:
+        cmd += ["--device", args.device]
+    if args.cache:
+        cmd += ["--cache", args.cache]
+    if args.patience is not None:
+        cmd += ["--patience", str(args.patience)]
     print("running:", " ".join(cmd))
     subprocess.check_call(cmd)
 
@@ -40,4 +48,8 @@ if __name__ == "__main__":
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--weights", default="yolov5s.pt")
     p.add_argument("--name", default="ppe-exp")
+    p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--device", default=None, help="cuda device, e.g. 0 or 0,1,2,3 or cpu")
+    p.add_argument("--cache", default=None, choices=[None, "ram", "disk"])
+    p.add_argument("--patience", type=int, default=None)
     main(p.parse_args())
