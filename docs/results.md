@@ -14,3 +14,12 @@ Tracking each run here so I can diff hyperparams later.
 - slightly slower convergence in epoch 0-10 but better tail
 
 next: try yolov5m, see if it's worth the extra latency.
+
+## run 2 (yolov5m, lr0 0.0032, 50 epochs)
+- mAP@0.5      : 0.79
+- mAP@0.5:0.95 : 0.50
+- training time: ~3.5h on Colab T4 (vs 2h for s)
+- latency      : 22ms vs 11ms on the same T4
+- helmet recall improved a lot, no_vest still weak
+- tensorboard logs live in runs/train/ppe-exp3 (`bash scripts/tb.sh`)
+
