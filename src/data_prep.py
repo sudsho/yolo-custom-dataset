@@ -60,13 +60,16 @@ def main(args):
             shutil.copy2(img, dst / "images" / split / img.name)
             # find the matching .txt label sitting next to the image (or in a
             # parallel labels/ folder). roboflow exports either layout.
-            label = img.with_suffix(".txt")
-            if not label.exists():
-                # try labels/<name>.txt under the same parent dir
-                alt = img.parent.parent / "labels" / (img.stem + ".txt")
-                if alt.exists():
-                    label = alt
-            if label.exists():
+            # roboflow exports either:
+            #   <split>/images/foo.jpg + <split>/labels/foo.txt   (preferred)
+            #   foo.jpg + foo.txt next to each other               (older)
+            candidates = [
+                img.with_suffix(".txt"),
+                img.parent.parent / "labels" / (img.stem + ".txt"),
+                img.parent / "labels" / (img.stem + ".txt"),
+            ]
+            label = next((c for c in candidates if c.exists()), None)
+            if label is not None:
                 shutil.copy2(label, dst / "labels" / split / (img.stem + ".txt"))
             else:
                 # no label = treated as background, fine for yolov5
