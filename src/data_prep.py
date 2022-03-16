@@ -53,6 +53,8 @@ def main(args):
     }
     print(f"total={n} train={n_train} val={n_val} test={n_test}")
 
+    per_split_counts = {"train": [0]*5, "val": [0]*5, "test": [0]*5}
+
     for split, files in splits.items():
         (dst / "images" / split).mkdir(parents=True, exist_ok=True)
         (dst / "labels" / split).mkdir(parents=True, exist_ok=True)
@@ -71,6 +73,13 @@ def main(args):
             label = next((c for c in candidates if c.exists()), None)
             if label is not None:
                 shutil.copy2(label, dst / "labels" / split / (img.stem + ".txt"))
+                for c in stratify_classes(label):
+                    if 0 <= c < 5:
+                        per_split_counts[split][c] += 1
+
+    print("\nclass balance per split:")
+    for split, counts in per_split_counts.items():
+        print(f"  {split:>5}  {counts}")
             else:
                 # no label = treated as background, fine for yolov5
                 pass
