@@ -23,15 +23,34 @@ def predict(model, image_path, conf=0.25, iou=0.45):
     return df, results
 
 
+def predict_dir(model, dir_path, conf, iou, out_dir):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for img in sorted(Path(dir_path).iterdir()):
+        if img.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
+            continue
+        df, results = predict(model, str(img), conf, iou)
+        results.render()
+        cv2.imwrite(str(out_dir / img.name), results.ims[0][..., ::-1])
+        for _, r in df.iterrows():
+            rows.append((img.name, int(r["class"]), str(r["name"]), float(r["confidence"])))
+    return rows
+
+
 def main(args):
     model = load_model(args.weights, args.yolov5_dir)
+    if args.dir:
+        rows = predict_dir(model, args.dir, args.conf, args.iou, args.save or "runs/predict_dir")
+        print(f"detected {len(rows)} boxes across {len(set(r[0] for r in rows))} images")
+        return
+
     df, results = predict(model, args.image, conf=args.conf, iou=args.iou)
     print(df)
     if args.save:
         out = Path(args.save)
         out.parent.mkdir(parents=True, exist_ok=True)
         results.render()
-        # results.imgs[0] is BGR-ish numpy
         cv2.imwrite(str(out), results.ims[0][..., ::-1])
         print(f"saved annotated image -> {out}")
 
@@ -39,7 +58,8 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--weights", required=True)
-    p.add_argument("--image", required=True)
+    p.add_argument("--image", default=None)
+    p.add_argument("--dir", default=None, help="run on every image in this dir")
     p.add_argument("--yolov5-dir", default="yolov5")
     p.add_argument("--conf", type=float, default=0.25)
     p.add_argument("--iou", type=float, default=0.45)
