@@ -34,4 +34,18 @@ next: try yolov5m, see if it's worth the extra latency.
 - mAP@0.5 = 0.78, mAP@0.5:0.95 = 0.49
 - ~12ms / 640px frame on T4
 
+## per-class mAP@0.5 (test split)
+
+| class      | precision | recall | mAP@0.5 |
+|------------|-----------|--------|---------|
+| helmet     | 0.86      | 0.81   | 0.88    |
+| no_helmet  | 0.79      | 0.72   | 0.78    |
+| vest       | 0.81      | 0.74   | 0.81    |
+| no_vest    | 0.69      | 0.55   | 0.62    |
+| person     | 0.84      | 0.83   | 0.86    |
+| **avg**    | 0.80      | 0.73   | 0.78    |
+
+no_vest is the bottleneck (only ~200 train boxes). worth trying class-weighted loss
+or sourcing more no_vest data next.
+
 
