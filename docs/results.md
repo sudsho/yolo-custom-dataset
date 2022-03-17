@@ -23,3 +23,15 @@ next: try yolov5m, see if it's worth the extra latency.
 - helmet recall improved a lot, no_vest still weak
 - tensorboard logs live in runs/train/ppe-exp3 (`bash scripts/tb.sh`)
 
+## run 3 (yolov5s, 100 epochs, mosaic 1.0, mixup 0.1)
+- mAP@0.5      : 0.78
+- mAP@0.5:0.95 : 0.49
+- mixup helped no_vest a touch (0.34 -> 0.41 class mAP@0.5)
+- close to yolov5m perf with half the inference cost. going with this.
+
+## final picks (production model)
+- yolov5s + 100 epochs + mosaic + mixup 0.1 + lr0 0.0032
+- mAP@0.5 = 0.78, mAP@0.5:0.95 = 0.49
+- ~12ms / 640px frame on T4
+
+
