@@ -34,6 +34,12 @@ def main(args):
         cmd += ["--cache", args.cache]
     if args.patience is not None:
         cmd += ["--patience", str(args.patience)]
+    if args.evolve is not None:
+        cmd += ["--evolve", str(args.evolve)]
+    if args.resume:
+        cmd += ["--resume"]
+    if args.project:
+        cmd += ["--project", args.project]
     print("running:", " ".join(cmd))
     subprocess.check_call(cmd)
 
@@ -52,4 +58,7 @@ if __name__ == "__main__":
     p.add_argument("--device", default=None, help="cuda device, e.g. 0 or 0,1,2,3 or cpu")
     p.add_argument("--cache", default=None, choices=[None, "ram", "disk"])
     p.add_argument("--patience", type=int, default=None)
+    p.add_argument("--evolve", type=int, default=None, help="number of generations of yolov5 hyp evolution")
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--project", default=None)
     main(p.parse_args())
