@@ -39,3 +39,9 @@ test:
 
 docker:
 	docker build -t ppe-detection:latest .
+
+export-onnx:
+	python src/export_onnx.py --weights runs/train/ppe-exp/weights/best.pt --simplify
+
+mlflow-ui:
+	mlflow ui --port 5000
