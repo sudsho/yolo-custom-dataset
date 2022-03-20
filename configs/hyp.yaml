@@ -19,7 +19,7 @@ anchor_t: 4.0
 fl_gamma: 0.0       # focal loss gamma
 hsv_h: 0.015
 hsv_s: 0.7
-hsv_v: 0.4
+hsv_v: 0.5      # construction scenes have a lot of bright sun + shadow
 degrees: 0.0
 translate: 0.1
 scale: 0.5
