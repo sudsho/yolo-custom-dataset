@@ -1,6 +1,7 @@
 # Training results
 
-Tracking each run here so I can diff hyperparams later.
+Tracking each run here so I can diff hyperparams later. Deeper plots live in
+mlflow (`make mlflow-ui`) and per-step curves in tensorboard (`bash scripts/tb.sh`).
 
 ## run 0 (yolov5s, 50 epochs, img 640, b 16, lr0 0.005)
 - final mAP@0.5     : 0.71
