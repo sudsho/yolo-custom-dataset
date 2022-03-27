@@ -47,7 +47,11 @@ _MODEL = {}
 
 def _get_model():
     if "m" not in _MODEL:
-        _MODEL["m"] = load_model(WEIGHTS, YOLOV5_DIR)
+        try:
+            _MODEL["m"] = load_model(WEIGHTS, YOLOV5_DIR)
+        except Exception as e:
+            # don't poison the cache on failure -- next request can retry
+            raise HTTPException(503, f"model load failed: {e}")
     return _MODEL["m"]
 
 
