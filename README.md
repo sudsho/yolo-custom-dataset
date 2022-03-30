@@ -67,4 +67,61 @@ python src/evaluate.py --weights runs/train/exp/weights/best.pt --data configs/d
 streamlit run streamlit_app.py
 ```
 
-WIP. results below once training is in.
+## Results
+
+Best run (yolov5s, 100 epochs, mosaic + mixup 0.1, lr0=0.0032):
+
+| metric           | value |
+|------------------|-------|
+| mAP@0.5          | 0.78  |
+| mAP@0.5:0.95     | 0.49  |
+| inference latency (T4, 640) | 12 ms |
+
+Per-class breakdown and run-by-run notes live in `docs/results.md` and the
+training tips are in `docs/training-notes.md`.
+
+## Demo
+
+The Streamlit app lets you upload a site photo and tweak the confidence /
+NMS-IoU sliders. Boxes are drawn directly on the image and a per-class count
+bar chart is shown.
+
+![streamlit screenshot](docs/img/streamlit-demo.png)
+
+## Serving
+
+Two ways to serve:
+- `streamlit_app.py` for humans
+- `src/api/main.py` for machines (`POST /detect`, `POST /detect_image`)
+
+The FastAPI service returns:
+```json
+{
+  "n": 2,
+  "boxes": [
+    {"xmin": 124.5, "ymin": 88.0, "xmax": 178.2, "ymax": 142.7,
+     "confidence": 0.91, "cls": 0, "name": "helmet"},
+    {"xmin": 240.1, "ymin": 220.4, "xmax": 305.6, "ymax": 320.9,
+     "confidence": 0.84, "cls": 4, "name": "person"}
+  ]
+}
+```
+
+## Deploy (AWS EC2)
+
+End-state for a single-node deploy:
+
+```
+client -> ALB :443 -> EC2 (g4dn.xlarge) -> nginx -> gunicorn -> fastapi
+                                                  -> streamlit :8501
+```
+
+Steps:
+
+1. `cd terraform && terraform init && terraform apply` (with your VPC/subnet/keypair vars)
+2. The EC2 user_data installs Docker + nvidia-container-toolkit if a GPU is present.
+3. `scp docker-compose.yml ubuntu@<host>:/opt/ppe/` and start: `sudo systemctl start ppe`.
+4. Front the instance with an ALB (terraform target group + listener; example in `terraform/notes.md`).
+5. nginx terminates TLS and reverse-proxies `/` to streamlit and `/api/` to fastapi.
+
+See `docs/deploy.md` for the nginx + gunicorn config.
