@@ -127,3 +127,23 @@ Steps:
 5. nginx terminates TLS and reverse-proxies `/` to streamlit and `/api/` to fastapi.
 
 See `docs/deploy.md` for the nginx + gunicorn config.
+
+## Tests
+
+```bash
+pip install -r requirements.txt
+pytest -q
+```
+
+The api tests mock out the yolov5 model so you can run them without weights.
+
+## Reproducibility
+
+- random seed pinned in `data_prep.py` (default 42)
+- yolov5 v6.1 (pinned in Dockerfile + Makefile)
+- pytorch 1.11 + cuda 11.3 (build matrix in `requirements.txt`)
+- mlflow tracks every run; results.csv copied into mlflow via `src/track.py`
+
+## License
+
+MIT, see [LICENSE](LICENSE).
