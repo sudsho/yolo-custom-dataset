@@ -1,0 +1,46 @@
+# Example GitHub Actions workflow. Copy this to .github/workflows/test.yml when ready.
+# Kept here so the OAuth scope on the repo doesn't need to grant 'workflow' to push.
+
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-python@v3
+        with:
+          python-version: "3.9"
+
+      - name: cache pip
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+
+      - name: install
+        run: |
+          pip install -r requirements.txt
+          # yolov5 isn't strictly needed for unit tests; we mock the model
+
+      - name: pytest
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-20.04
+    needs: pytest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: docker/setup-buildx-action@v1
+      - name: build
+        uses: docker/build-push-action@v2
+        with:
+          context: .
+          push: false
+          tags: ppe-detection:ci
