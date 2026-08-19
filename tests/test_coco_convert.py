@@ -1,6 +1,7 @@
 """tests for src.coco_convert."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -44,13 +45,14 @@ def test_full_pipeline(tmp_path):
 
     out = tmp_path / "out.json"
 
-    class A:
-        images = str(img_dir)
-        labels = str(lbl_dir)
-        names = str(names_yaml)
-        out = str(out)
+    args = SimpleNamespace(
+        images=str(img_dir),
+        labels=str(lbl_dir),
+        names=str(names_yaml),
+        out=str(out),
+    )
 
-    coco_main(A)
+    coco_main(args)
 
     data = json.loads(out.read_text())
     assert len(data["images"]) == 1

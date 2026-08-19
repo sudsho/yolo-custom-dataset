@@ -6,8 +6,18 @@ shelling out for one-off inference).
 import argparse
 from pathlib import Path
 
-import cv2
 import torch
+
+
+def _save_bgr(path, rgb_img):
+    """write an RGB numpy image to disk. Uses cv2 if present, else Pillow so the
+    module imports fine in a headless / offline env without opencv installed."""
+    try:
+        import cv2
+        cv2.imwrite(str(path), rgb_img[..., ::-1])
+    except ModuleNotFoundError:
+        from PIL import Image
+        Image.fromarray(rgb_img).save(str(path))
 
 
 def load_model(weights, yolov5_dir="yolov5"):
@@ -32,7 +42,7 @@ def predict_dir(model, dir_path, conf, iou, out_dir):
             continue
         df, results = predict(model, str(img), conf, iou)
         results.render()
-        cv2.imwrite(str(out_dir / img.name), results.ims[0][..., ::-1])
+        _save_bgr(out_dir / img.name, results.ims[0])
         for _, r in df.iterrows():
             rows.append((img.name, int(r["class"]), str(r["name"]), float(r["confidence"])))
     return rows
@@ -51,7 +61,7 @@ def main(args):
         out = Path(args.save)
         out.parent.mkdir(parents=True, exist_ok=True)
         results.render()
-        cv2.imwrite(str(out), results.ims[0][..., ::-1])
+        _save_bgr(out, results.ims[0])
         print(f"saved annotated image -> {out}")
 
 

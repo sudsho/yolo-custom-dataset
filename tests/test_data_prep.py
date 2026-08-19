@@ -1,5 +1,6 @@
 """tests for src.data_prep."""
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -47,14 +48,15 @@ def test_split_no_label_image_doesnt_crash(tmp_path):
     src.mkdir()
     make_image(src / "lonely.jpg")
 
-    class A:
-        src = str(src)
-        dst = str(dst)
-        val_frac = 0.0
-        test_frac = 0.0
-        seed = 0
+    args = SimpleNamespace(
+        src=str(src),
+        dst=str(dst),
+        val_frac=0.0,
+        test_frac=0.0,
+        seed=0,
+    )
 
-    main(A)
+    main(args)
     assert (dst / "images" / "train" / "lonely.jpg").exists()
     # no label was provided, so labels/train should be empty
     assert not list((dst / "labels" / "train").glob("*.txt"))

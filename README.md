@@ -49,7 +49,100 @@ yolo-custom-dataset/
   Dockerfile, docker-compose.yml
 ```
 
-## Quickstart
+## Quick start (tiny-CPU smoke, no GPU/download)
+
+Before the full pipeline (which needs ultralytics + pretrained weights + the
+Roboflow dataset + a GPU), there is a self-contained smoke that runs on CPU with
+no network, no weight download, and no ultralytics install. It exercises the
+offline detection building blocks and asserts their output structure: dataset
+YAML parsing, YOLO<->COCO box conversion, the train/val/test split + class
+stats, letterbox resize, a tiny from-scratch YOLO-style detector forward pass,
+and IoU / NMS / decode.
+
+```bash
+python scripts/smoke.py     # or: make smoke
+```
+
+Real output:
+
+```
+yolo-custom-dataset :: tiny-CPU offline smoke
+torch 2.5.1+cu121  device=cpu
+
+==============================================================
+1. dataset config parsing (configs/data.yaml)
+==============================================================
+nc=5  names={0: 'helmet', 1: 'no_helmet', 2: 'vest', 3: 'no_vest', 4: 'person'}
+train=images/train  val=images/val  test=images/test
+
+==============================================================
+2. YOLO -> COCO box conversion
+==============================================================
+yolo(0.5,0.5,0.2,0.2) @100x100 -> coco xywh [40.0, 40.0, 20.0, 20.0]  OK
+
+==============================================================
+3. dataset split + class-balance stats (synthetic)
+==============================================================
+found 8 synthetic images; first label classes=[2, 3] counts=[0, 0, 1, 1, 0]
+total=8 train=4 val=2 test=2
+
+class balance per split:
+  train  [1, 0, 1, 0, 3]
+    val  [0, 0, 1, 1, 0]
+   test  [0, 0, 3, 1, 0]
+split ok -> 4 train images written to disk
+
+==============================================================
+4. letterbox resize (aspect-preserving pad to 64x64)
+==============================================================
+input (40,80,3) -> (64, 64, 3)  ratio=0.800  pad(w,h)=(0,16)  OK
+
+==============================================================
+5. tiny from-scratch detector forward pass (random weights)
+==============================================================
+params=25,758  input=(2, 3, 64, 64) -> output=(2, 3, 8, 8, 10)
+canonical layout [B, anchors, gy, gx, 5+nc] = (2, 3, 8, 8, 10)  OK
+
+==============================================================
+6. IoU + NMS + decode
+==============================================================
+box_iou identical=1.000 disjoint=0.000  OK
+nms 3 boxes (two overlap) -> kept indices [0, 2]  OK
+decode -> 192 candidates, 64 after NMS; classes in [1, 2, 3, 4]
+
+==============================================================
+7. draw_boxes offline fallback (no cv2 needed)
+==============================================================
+draw_boxes rendered 1 box without cv2  OK
+
+==============================================================
+8. ultralytics YOLO forward (guarded; skips if not installed)
+==============================================================
+ultralytics not importable -> SKIP (expected offline). [ModuleNotFoundError]
+full training/inference headline needs ultralytics + pretrained weights + GPU
+
+==============================================================
+SMOKE PASSED
+==============================================================
+all offline detection building blocks ran on CPU. No GPU, no downloads.
+```
+
+Tests (26, all CPU/offline; the api tests mock out the yolov5 model):
+
+```bash
+python -m pytest -q
+# 26 passed
+```
+
+**What the smoke does NOT do:** it does not train YOLOv5, load COCO-pretrained
+weights, or compute real mAP. The tiny detector uses random weights on synthetic
+images, so it only proves the plumbing and tensor shapes are correct. The
+headline numbers below (mAP@0.5 = 0.78) need ultralytics/yolov5 + `yolov5s.pt`
+pretrained weights + the real Roboflow PPE dataset + a GPU. If ultralytics is
+installed, step 8 builds a YOLOv8n from its `.yaml` architecture (random weights,
+no download) and runs one forward pass; otherwise it skips cleanly.
+
+## Quickstart (full pipeline: GPU + weights + dataset)
 
 ```bash
 # 1. install

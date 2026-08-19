@@ -1,6 +1,7 @@
-.PHONY: help install yolov5 data train eval app api test docker
+.PHONY: help install yolov5 data train eval app api test smoke docker
 
 help:
+	@echo "make smoke     tiny-CPU offline smoke (no GPU / download / ultralytics)"
 	@echo "make install   pip install requirements"
 	@echo "make yolov5    clone ultralytics/yolov5 v6.1 next to repo"
 	@echo "make data      pull from roboflow + split"
@@ -10,6 +11,9 @@ help:
 	@echo "make api       fastapi service on :8000"
 	@echo "make test      pytest"
 	@echo "make docker    build docker image"
+
+smoke:
+	python scripts/smoke.py
 
 install:
 	pip install -r requirements.txt

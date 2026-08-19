@@ -76,13 +76,13 @@ def main(args):
                 for c in stratify_classes(label):
                     if 0 <= c < 5:
                         per_split_counts[split][c] += 1
+            else:
+                # no label = treated as background, fine for yolov5
+                pass
 
     print("\nclass balance per split:")
     for split, counts in per_split_counts.items():
         print(f"  {split:>5}  {counts}")
-            else:
-                # no label = treated as background, fine for yolov5
-                pass
 
 
 if __name__ == "__main__":
